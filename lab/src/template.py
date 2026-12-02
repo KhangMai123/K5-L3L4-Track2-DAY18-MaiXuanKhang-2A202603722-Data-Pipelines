@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 from contextlib import closing
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -110,21 +111,30 @@ def write_order_and_outbox_atomic(
 
     If `fail_after_order=True`, raise RuntimeError AFTER inserting the order and BEFORE
     inserting the outbox record so the transaction rolls back BOTH writes.
-    Return True on commit.
+    Return True after the writes succeed. An enclosing transaction owns the final commit.
     """
-    with db.transaction():
-        db.insert_shipment(order)
-        if fail_after_order:
-            raise RuntimeError("Simulated failure between shipment and outbox inserts")
-        db.insert_outbox_event(
-            {
-                "id": event_id,
-                "aggregatetype": "Shipment",
-                "aggregateid": order["shipment_id"],
-                "type": event_type,
-                "payload": order,
-            }
-        )
+    with db.transaction() as tx:
+        # The engine joins an outer transaction when one exists. A savepoint
+        # rolls back this pair of writes even if that caller catches the error.
+        tx.execute("SAVEPOINT lab_outbox_write")
+        try:
+            db.insert_shipment(order)
+            if fail_after_order:
+                raise RuntimeError("Simulated failure between shipment and outbox inserts")
+            db.insert_outbox_event(
+                {
+                    "id": event_id,
+                    "aggregatetype": "Shipment",
+                    "aggregateid": order["shipment_id"],
+                    "type": event_type,
+                    "payload": order,
+                }
+            )
+        except Exception:
+            tx.execute("ROLLBACK TO SAVEPOINT lab_outbox_write")
+            raise
+        finally:
+            tx.execute("RELEASE SAVEPOINT lab_outbox_write")
     return True
 
 
@@ -236,7 +246,7 @@ def run_crash_and_replay_proof(
         - append_count: int
         - append_total_cod_vnd: int
         - append_sha256: str
-        - append_corrupted: bool
+        - append_corrupted: bool (replay changed the append baseline)
         - append_baseline_count: int (same append workload, no crash)
         - append_baseline_total_cod_vnd: int
         - append_baseline_sha256: str
@@ -287,7 +297,7 @@ def run_crash_and_replay_proof(
         "append_count": append_count,
         "append_total_cod_vnd": append_total,
         "append_sha256": append_sha256,
-        "append_corrupted": replayed_append != golden,
+        "append_corrupted": replayed_append != append_baseline,
         "replay_extra_rows": append_count - baseline_count,
     }
 
@@ -373,7 +383,7 @@ def check_schema_evolution_backward(
                 )
 
     compatible = not breaking_fields
-    version = registry.register_raw(subject, candidate_schema) if compatible else None
+    version = registry.register_raw(subject, deepcopy(candidate_schema)) if compatible else None
     return {
         "compatible": compatible,
         "registered_version": version,
