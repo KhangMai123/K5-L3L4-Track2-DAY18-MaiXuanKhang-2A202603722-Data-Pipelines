@@ -1,6 +1,6 @@
-"""LAB 18 Starter Template — Day 18: Data Pipelines (LogiX-VN Zero-Key Edition).
+"""Lab 18 — Data Pipelines (LogiX-VN Zero-Key Edition).
 
-Complete the 7 numbered TODO functions across the 5 Core Milestones:
+Core milestones:
 - Milestone 1 (Core): run_delete_visibility_drill
 - Milestone 2 (Core): write_order_and_outbox_atomic, route_outbox_event
 - Milestone 3 (Core — Primary Grading Proof): consume_batch_with_sink, run_crash_and_replay_proof
@@ -340,7 +340,7 @@ def check_schema_evolution_backward(
     subject: str,
     candidate_schema: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """TODO 7: Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
+    """Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
 
     BACKWARD rules (new consumer reading old producer data):
         - If no previous schema exists for `subject`: compatible=True, register and return.
@@ -355,19 +355,36 @@ def check_schema_evolution_backward(
         - breaking_fields: List[str]
         - reasons: List[str]
     """
-    # TODO 7: Implement BACKWARD compatibility check.
-    _ = (registry, subject, candidate_schema)
+    previous = registry.get_latest_schema(subject)
+    breaking_fields = []
+    reasons = []
+    if previous is not None:
+        previous_fields = {field["name"]: field for field in previous["fields"]}
+        for field in candidate_schema["fields"]:
+            name = field["name"]
+            old_field = previous_fields.get(name)
+            if old_field is None and field.get("required", False) and "default" not in field:
+                breaking_fields.append(name)
+                reasons.append(f"{name}: new required field has no default")
+            elif old_field is not None and old_field["type"] != field["type"]:
+                breaking_fields.append(name)
+                reasons.append(
+                    f"{name}: type changed from {old_field['type']!r} to {field['type']!r}"
+                )
+
+    compatible = not breaking_fields
+    version = registry.register_raw(subject, candidate_schema) if compatible else None
     return {
-        "compatible": False,
-        "registered_version": None,
-        "breaking_fields": [],
-        "reasons": ["Not implemented yet"],
+        "compatible": compatible,
+        "registered_version": version,
+        "breaking_fields": breaking_fields,
+        "reasons": reasons,
     }
 
 
 def main() -> None:
-    """Smoke runner so the starter executes cleanly out of the box (Gate G7)."""
-    print("=== LAB 18 Smoke Run (Starter Template) ===")
+    """Run one smoke check for each milestone."""
+    print("=== LAB 18 Smoke Run ===")
     m1 = run_delete_visibility_drill()
     print(f"[M1 Delete Visibility]  batch_saw_delete={m1['batch_saw_delete']} | tombstones={len(m1['tombstone_events'])}")
 
@@ -397,7 +414,7 @@ def main() -> None:
         reg = LocalSchemaRegistry(compatibility="BACKWARD")
         r1 = check_schema_evolution_backward(reg, schemas["subject"], schemas["v1_baseline"])
         print(f"[M5 Schema BACKWARD]    v1_compatible={r1['compatible']}")
-    print("Starter template ran cleanly without crashing. Now complete TODO 1-7!")
+    print("Lab 18 smoke run completed.")
 
 
 if __name__ == "__main__":
