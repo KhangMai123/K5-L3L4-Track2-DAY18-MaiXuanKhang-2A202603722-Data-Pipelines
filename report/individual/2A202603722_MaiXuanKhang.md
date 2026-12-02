@@ -4,12 +4,12 @@
 
 ## 1. Thông tin
 
-- Họ và tên:
-- MSSV:
-- Lớp:
-- Repo bài nộp:
+- Họ và tên: Mai Xuân Khang
+- MSSV: 2A202603722
+- Lớp: K5-L3B
+- Repo bài nộp: `K5-L3L4-Track2-DAY18-MaiXuanKhang-2A202603722-Data-Pipelines` (tên dự kiến)
 - Commit được nộp:
-- Python, hệ điều hành và phiên bản dependency thực tế:
+- Python, hệ điều hành và phiên bản dependency thực tế: Python 3.13.18, Windows 11-10.0.26300-SP0, pytest 8.4.2.
 
 ## 2. Tóm tắt cách làm
 
