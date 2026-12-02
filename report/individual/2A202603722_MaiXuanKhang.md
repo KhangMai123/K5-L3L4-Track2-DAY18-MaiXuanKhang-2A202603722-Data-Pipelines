@@ -5,8 +5,8 @@
 - Họ và tên: Mai Xuân Khang
 - MSSV: 2A202603722
 - Lớp: K5-L3B
-- Repo bài nộp: `K5-L3L4-Track2-DAY18-MaiXuanKhang-2A202603722-Data-Pipelines` (tên dự kiến)
-- Commit được nộp: Chưa chốt. Mã nguồn dùng để đo và kiểm thử ở commit `8cdb4f05b18ad210e3f57f49dd3577638f05535f`.
+- Repo bài nộp: [K5-L3L4-Track2-DAY18-MaiXuanKhang-2A202603722-Data-Pipelines](https://github.com/KhangMai123/K5-L3L4-Track2-DAY18-MaiXuanKhang-2A202603722-Data-Pipelines)
+- Commit được nộp: Mốc mã nguồn dùng để đo và kiểm thử là `8cdb4f05b18ad210e3f57f49dd3577638f05535f`.
 - Python, hệ điều hành và phiên bản dependency thực tế: Python 3.13.18, Windows 11 build 26300, pytest 8.4.2. Các lệnh Python dùng môi trường `.venv` của repo.
 
 ## 2. Tóm tắt cách làm
@@ -90,7 +90,7 @@ Kiểm thử bổ sung cũng kiểm tra hai ranh giới khác. Savepoint giúp M
 
 CP0 đạt kiểm tra môi trường. CP1–CP5 có đủ bằng chứng kỹ thuật tương ứng với **15/15, 20/20, 35/35, 15/15 và 15/15** theo [rubric](../../docs/RUBRIC.md). Kết quả M3 đáp ứng cả hai điều kiện bắt buộc. Bằng chứng áp dụng cho dữ liệu và engine mô phỏng của lab. Kết quả vận hành cụm thật chưa được đo.
 
-AI hỗ trợ.
+AI hỗ trợ kiểm thử code các CP cũng như đối chiếu kết quả.
 
 ## 7. Tài liệu tham khảo
 
